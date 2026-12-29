@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#103578">
+<title>Frisoccer • Choose a version</title>
+<link rel="icon" href="ChatGPT/assets/logo.webp">
+<style>
+@font-face{font-family:Jersey;src:url(ChatGPT/assets/jersey.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#122852;color:white;font-family:Jersey,monospace}
+main{position:relative;height:100svh;min-height:360px;overflow:hidden;background:#3c97ee}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+nav{position:absolute;top:49%;left:24%;width:min(43vw,76vh);transform:translate(-50%,-50%);text-align:center}
+h1{margin:0}
+h1 img{width:100%;display:block;filter:drop-shadow(0 .4vw 0 #06133655)}
+h2{display:flex;align-items:center;justify-content:center;gap:.5em;font-size:min(2.45vw,4.4vh);letter-spacing:.055em;text-shadow:0 .09em #061a48,1px 1px #061a48;font-weight:400;text-transform:uppercase;margin:0 0 .4em}
+h2:before,h2:after{content:"";height:.1em;width:12%;background:white;box-shadow:0 .09em #061a48}
+.versions{margin:0 auto;width:83%;background:#0b2151ed;padding:.65em;border:.16em solid #061536;box-shadow:0 .16em #071636,inset 0 .09em #3663a1;border-radius:.53em;font-size:min(2vw,3.6vh)}
+.editions{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.edition{border-radius:.25em;display:flex;align-items:center;justify-content:center;gap:.35em;padding:.36em .25em;color:#dceaff;background:#1a3a76;border:.09em solid #325495}
+.edition span{font-size:.73em;color:#a9c3ea}
+a.edition{grid-column:1/-1;position:relative;background:linear-gradient(#ffe852 50%,#ffcf23 50%);color:#071638;font-size:1.42em;text-transform:uppercase;letter-spacing:.025em;border:0;box-shadow:inset 0 .09em #fff990,inset 0 -.13em #f39c16,0 .1em #050f2e;text-decoration:none;padding:.36em .15em .42em;transition:transform .12s}
+a.edition:focus-visible,a.edition:hover{transform:translateY(-2px);filter:brightness(1.1);outline:3px solid white}
+a.edition svg{width:.65em;fill:currentColor}
+@media(min-aspect-ratio:2/1){.scene{object-fit:cover;object-position:50% 37%}nav{left:26%}}
+@media(max-aspect-ratio:1/1){
+main{height:100svh;min-height:540px;background:linear-gradient(#3895ed 5%,#83d8ff 40%,#47883a 60%,#295b2b)}
+.scene{height:73%;top:9%;object-fit:cover;object-position:69% center;mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}
+nav{display:flex;justify-content:space-between;flex-direction:column;inset:0;transform:none;width:100%;padding:2vh 0 5vh}
+h1{width:min(62vw,38vh);margin-left:3%}
+.versions{width:min(93%,58vh);font-size:min(5.3vw,3.2vh)}
+h2{font-size:1.2em}
+}
+</style>
+</head>
+<body>
+<main>
+  <img class="scene" src="ChatGPT/assets/kickoff.webp" alt="">
+  <nav aria-label="Frisoccer versions">
+    <h1><img src="ChatGPT/assets/logo.webp" alt="Frisoccer"></h1>
+    <div class="versions">
+      <h2>Choose a version</h2>
+      <div class="editions">
+        <a class="edition" href="ChatGPT/index.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></svg>Play ChatGPT</a>
+        <div class="edition" id="claude">Claude <span>Coming soon</span></div>
+        <div class="edition" id="gemini">Gemini <span>Coming soon</span></div>
+      </div>
+    </div>
+  </nav>
+</main>
+</body>
+</html>

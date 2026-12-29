@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102453">
+<meta name="version" content="1.0.0">
+<title>Frisoccer</title>
+<link rel="icon" href="assets/logo.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></symbol>
+  <symbol id="shirt" viewBox="0 0 20 18"><path d="M2 3h2V2h3v2h2v1h2V4h2V2h3v1h2v2h2v4h-4V7h-1v10H5V7H4v2H0V5h2z"/></symbol>
+  <symbol id="pad" viewBox="0 0 22 16"><path fill-rule="evenodd" d="M3 1h5v1h6V1h5v2h2v5h1v6h-1v1h-4v-2h-2v-2H7v2H5v2H1v-1H0V8h1V3h2zM5 4v2H3v2h2v2h2V8h2V6H7V4zM14 7v2h2V7zM17 4v2h2V4z"/></symbol>
+  <symbol id="on" viewBox="0 0 20 18"><path d="M0 6h4V4h2V2h2V1h2v16H8v-1H6v-2H4v-2H0zM12 5h2v2h1v4h-1v2h-2v-2h1V7h-1zM15 2h2v2h2v2h1v6h-1v2h-2v2h-2v-2h2v-3h1V7h-1V4h-2z"/></symbol>
+  <symbol id="off" viewBox="0 0 20 18"><path d="M0 6h4V4h2V2h2V1h2v16H8v-1H6v-2H4v-2H0zM12 5h2v2h2v2h-2v2h-2v2h2v-2h2V9h2v2h2v2h-2v-2h-2V9h2V7h2V5h-2v2h-2v2h-2V7h-2z"/></symbol>
+  <symbol id="expand" viewBox="0 0 18 18"><path d="M0 0h7v3H3v4H0zM18 0v7h-3V3h-4V0zM18 18h-7v-3h4v-4h3zM0 18v-7h3v4h4v3z"/></symbol>
+  <symbol id="shrink" viewBox="0 0 18 18"><path d="M7 7H0V4h4V0h3zM11 7V0h3v4h4v3zM11 11h7v3h-4v4h-3zM7 11v7H4v-4H0v-3z"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 16 16"><path d="M2 1h4v14H2zm8 0h4v14h-4z"/></symbol>
+  <symbol id="close" viewBox="0 0 16 16"><path d="M1 3l2-2 5 5 5-5 2 2-5 5 5 5-2 2-5-5-5 5-2-2 5-5z"/></symbol>
+</svg>
+<main id="game">
+  <section id="home" aria-label="Main menu">
+    <img id="art" src="assets/kickoff.webp" alt="">
+    <small id="version"></small>
+    <div id="menu">
+      <h1><img src="assets/logo.webp" alt="Frisoccer"></h1>
+      <div id="choices">
+        <button class="gold" id="start"><svg><use href="#play"/></svg>Play Match</button>
+        <div class="row">
+          <button id="squad"><svg><use href="#shirt"/></svg>My Team</button>
+          <button id="help"><svg><use href="#pad"/></svg>Controls</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="match" hidden aria-label="Football match">
+    <canvas id="pitch" width="1152" height="648" aria-label="Attack the right goal. Move with the arrow keys or WASD. Tap space to pass and hold to shoot."></canvas>
+    <div id="score"><span id="homeScore"></span><span id="time"></span><span id="awayScore"></span></div>
+    <div id="banner" role="status"></div>
+    <div id="touch"><div id="stick"><i></i></div><button class="gold" id="kick">Kick</button></div>
+  </section>
+  <div id="tools">
+    <button id="sound" aria-label="Mute sound"><svg><use href="#on"/></svg></button>
+    <button id="full" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+    <button id="pause" hidden aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
+  </div>
+  <dialog id="modal" aria-labelledby="title">
+    <button id="exit" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="title"></h2>
+    <div id="panel"></div>
+  </dialog>
+</main>
+<script src="match.js"></script>
+<script src="draw.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

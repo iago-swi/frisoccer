@@ -1,0 +1,12 @@
+/dev/
+/Private/
+/ChatGPT/assets/heads.webp
+*.local.*
+.wrangler/
+.claude/
+.vscode/
+.playwright-cli/
+node_modules/
+.DS_Store
+desktop.ini
+Thumbs.db
