@@ -4,7 +4,7 @@ Each game in this repository has its own version number, its own changelog and i
 
 | Game | Folder | Changelog | Tags |
 | --- | --- | --- | --- |
-| Claude | `Claude/` | `Claude/CHANGELOG.md` | `claude-vX.Y.Z` |
+| Claude edition | `Claude/` | [Claude/CHANGELOG.md](Claude/CHANGELOG.md) | `claude-vX.Y.Z` |
 | Alpine Arcade | `ChatGPT/` | [ChatGPT/CHANGELOG.md](ChatGPT/CHANGELOG.md) | `chatgpt-vX.Y.Z` |
 | Gemini | `Gemini/` | `Gemini/CHANGELOG.md` | `gemini-vX.Y.Z` |
 

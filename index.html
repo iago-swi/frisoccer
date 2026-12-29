@@ -24,6 +24,7 @@ h2:before,h2:after{content:"";height:.1em;width:12%;background:white;box-shadow:
 a.edition{grid-column:1/-1;position:relative;background:linear-gradient(#ffe852 50%,#ffcf23 50%);color:#071638;font-size:1.42em;text-transform:uppercase;letter-spacing:.025em;border:0;box-shadow:inset 0 .09em #fff990,inset 0 -.13em #f39c16,0 .1em #050f2e;text-decoration:none;padding:.36em .15em .42em;transition:transform .12s}
 a.edition:focus-visible,a.edition:hover{transform:translateY(-2px);filter:brightness(1.1);outline:3px solid white}
 a.edition svg{width:.65em;fill:currentColor}
+div.edition:only-of-type{grid-column:1/-1}
 @media(min-aspect-ratio:2/1){.scene{object-fit:cover;object-position:50% 37%}nav{left:26%}}
 @media(max-aspect-ratio:1/1){
 main{height:100svh;min-height:540px;background:linear-gradient(#3895ed 5%,#83d8ff 40%,#47883a 60%,#295b2b)}
@@ -44,7 +45,7 @@ h2{font-size:1.2em}
       <h2>Choose a version</h2>
       <div class="editions">
         <a class="edition" href="ChatGPT/index.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></svg>Play ChatGPT</a>
-        <div class="edition" id="claude">Claude <span>Coming soon</span></div>
+        <a class="edition" id="claude" href="Claude/index.html"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/></svg>Play Claude</a>
         <div class="edition" id="gemini">Gemini <span>Coming soon</span></div>
       </div>
     </div>
