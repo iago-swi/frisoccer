@@ -1,6 +1,6 @@
 # Frisoccer
 
-[Choose a version](https://iago-swi.github.io/frisoccer/) · [Play the Claude edition](https://iago-swi.github.io/frisoccer/Claude/) · [Play Alpine Arcade](https://iago-swi.github.io/frisoccer/ChatGPT/) · [Releases](https://github.com/iago-swi/frisoccer/releases)
+[Choose a version](https://iago-swi.github.io/frisoccer/) · [Play the Claude edition](https://iago-swi.github.io/frisoccer/Claude/) · [Play Alpine Arcade](https://iago-swi.github.io/frisoccer/ChatGPT/) · [Play Cup Final '83](https://iago-swi.github.io/frisoccer/Gemini/) · [Releases](https://github.com/iago-swi/frisoccer/releases)
 
 Three assistants share a brief for a schoolyard football game inspired by the simple controls of [International Soccer on the Commodore 64](https://en.wikipedia.org/wiki/International_Soccer). Each builds its own edition in a separate folder.
 
@@ -8,7 +8,7 @@ Three assistants share a brief for a schoolyard football game inspired by the si
 | --- | --- | --- | --- |
 | Claude | Claude edition | [Play](https://iago-swi.github.io/frisoccer/Claude/) | [Claude](Claude/) |
 | ChatGPT | Alpine Arcade | [Play](https://iago-swi.github.io/frisoccer/ChatGPT/) | [ChatGPT](ChatGPT/) |
-| Gemini | In preparation | Coming soon | [Gemini](Gemini/) |
+| Gemini | Cup Final '83 | [Play](https://iago-swi.github.io/frisoccer/Gemini/) | [Gemini](Gemini/) |
 
 ## Claude edition
 
@@ -22,6 +22,12 @@ Pick a kickoff player and take the Blues up the pitch. Use the arrows or WASD to
 
 ![The Blues kicking off in an Alpine stadium](ChatGPT/screenshot.jpg)
 
+## Cup Final '83
+
+Choose from the six classic C64 shirt colors (`F1`/`F3`), 1-Player CPU levels 1–9 or local 2-Player mode (`F5`), and optional 1983 B&W TV contrast (`F7`). Play 7-a-side across two 200-second halves with tap-to-pass, hold-to-lob, automatic headers, and the center-tunnel trophy ceremony. [Controls and notes](Gemini/README.md) · [Changelog](Gemini/CHANGELOG.md)
+
+![FC Frisoccer kicking off in front of the center tunnel in Cup Final '83](Gemini/screenshot.jpg)
+
 ## Offline play
 
 Download or clone the repository and open [index.html](index.html) in a browser. Each released game also runs from its own folder.
@@ -30,4 +36,4 @@ Download or clone the repository and open [index.html](index.html) in a browser.
 
 The root page is the shared GitHub Pages launcher. Each edition owns its code, assets, README, screenshot and changelog. The release workflow publishes separate tags for each edition. See [VERSIONING.md](VERSIONING.md).
 
-Alpine Arcade lists the players by first name and surname initial; the Claude edition uses their full names. All faces in both editions are fictional placeholders.
+Alpine Arcade and Cup Final '83 list the players by first name and surname initial; the Claude edition uses their full names. All faces across the editions are fictional placeholders.

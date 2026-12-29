@@ -6,7 +6,7 @@ Each game in this repository has its own version number, its own changelog and i
 | --- | --- | --- | --- |
 | Claude edition | `Claude/` | [Claude/CHANGELOG.md](Claude/CHANGELOG.md) | `claude-vX.Y.Z` |
 | Alpine Arcade | `ChatGPT/` | [ChatGPT/CHANGELOG.md](ChatGPT/CHANGELOG.md) | `chatgpt-vX.Y.Z` |
-| Gemini | `Gemini/` | `Gemini/CHANGELOG.md` | `gemini-vX.Y.Z` |
+| Cup Final '83 | `Gemini/` | [Gemini/CHANGELOG.md](Gemini/CHANGELOG.md) | `gemini-vX.Y.Z` |
 
 Published releases: <https://github.com/iago-swi/frisoccer/releases>
 

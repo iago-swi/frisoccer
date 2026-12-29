@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171d2b" />
+    <meta name="version" content="1.0.0" />
+    <title>Frisoccer · Cup Final '83</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Retro-Modern C64 Function Key Bar -->
+      <header class="top-bar">
+        <div class="brand-cluster">
+          <a class="editions-link" href="../index.html" title="Back to all Frisoccer editions">
+            &larr; Editions
+          </a>
+          <div class="brand-group" id="btnHomeLogo" title="Return to Match Setup">
+            <span class="c64-badge">C= 64</span>
+            <h1>FRISOCCER</h1>
+            <span class="edition-sub">Cup Final '83</span>
+          </div>
+        </div>
+
+        <div class="fkey-bar">
+          <button class="fkey-btn" id="btnF1" type="button">
+            <span class="key-cap">F1</span>
+            <span class="swatch" id="swatchHome"></span>
+            <span id="labelF1">Team 1: Blue</span>
+          </button>
+
+          <button class="fkey-btn" id="btnF3" type="button">
+            <span class="key-cap">F3</span>
+            <span class="swatch" id="swatchAway"></span>
+            <span id="labelF3">Team 2: Red</span>
+          </button>
+
+          <button class="fkey-btn" id="btnF5" type="button">
+            <span class="key-cap">F5</span>
+            <span id="labelF5">1P vs CPU (Lvl 2)</span>
+          </button>
+
+          <button class="fkey-btn" id="btnF7" type="button">
+            <span class="key-cap">F7</span>
+            <span id="labelF7">Color TV</span>
+          </button>
+
+          <button class="fkey-btn primary-btn" id="btnStart" type="button">
+            <span class="key-cap">FIRE</span>
+            <span id="labelStart">Kick Off!</span>
+          </button>
+        </div>
+
+        <div class="utility-bar">
+          <button class="util-btn" id="btnDemo" type="button" title="Watch AI vs AI Demo Match">
+            Demo
+          </button>
+          <button class="util-btn accent-util" id="btnRoster" type="button">
+            Squad &amp; Photos
+          </button>
+          <button class="util-btn" id="btnBezel" type="button" title="Toggle C64 TV Border">
+            C64 Border
+          </button>
+          <button class="util-btn" id="btnMute" type="button" title="Toggle Sound (M)">
+            Sound: ON
+          </button>
+        </div>
+      </header>
+
+      <!-- Main C64-Bezel Stage -->
+      <main class="stage-wrap">
+        <div class="c64-monitor c64-border-on" id="monitorFrame">
+          <canvas id="gameCanvas" width="1280" height="720"></canvas>
+        </div>
+      </main>
+
+      <!-- Super-Easy Controls Strip -->
+      <footer class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-pill">MOVE</span>
+          <span>Arrow Keys or WASD</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-pill">PASS / LOW SHOT</span>
+          <span>Tap <strong>Space</strong></span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-pill">HIGH LOB / CROSS</span>
+          <span>Hold <strong>Space</strong> (or press <strong>X</strong>)</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-pill">HEADERS</span>
+          <span>Automatic in mid-air (steer with Arrows!)</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-pill">RULES</span>
+          <span>7-a-side &bull; 2&times;200s &bull; No Offsides &bull; No Fouls!</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Classmates Squad & Photo Customizer Drawer -->
+    <aside class="roster-drawer hidden" id="rosterDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <h2>FC Frisoccer &mdash; Classmates &amp; Photos</h2>
+            <p>
+              Edit any player&rsquo;s display name or test local portrait photos in your browser
+              (stored locally on this device only).
+            </p>
+          </div>
+          <button class="close-btn" id="btnCloseRoster" type="button">&times;</button>
+        </div>
+
+        <div class="drawer-body" id="rosterList"></div>
+
+        <div class="drawer-footer">
+          <button class="util-btn" id="btnResetRoster" type="button">
+            Reset Default Squad
+          </button>
+          <button class="fkey-btn primary-btn" id="btnDoneRoster" type="button">
+            Save &amp; Back to Pitch
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <script src="./src/roster.js"></script>
+    <script src="./src/audio.js"></script>
+    <script src="./src/renderer.js"></script>
+    <script src="./src/game.js"></script>
+    <script src="./src/main.js"></script>
+  </body>
+</html>
