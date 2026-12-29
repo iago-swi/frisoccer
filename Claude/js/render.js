@@ -4,7 +4,7 @@
   'use strict';
 
   const VW = FS.VW, VH = FS.VH, L = FS.L, W = FS.W, GOAL = FS.GOAL;
-  const R = FS.render = { t: 0, excite: 0, confetti: [], camX: L / 2, hintTime: 0 };
+  const R = FS.render = { t: 0, excite: 0, confetti: [], camX: L / 2, hintTime: 0, stage: null, nextLevel: null, lastLevel: false };
 
   // The pitch is drawn as a tilted plane: the far touchline is smaller and
   // higher on the screen than the near one.
@@ -65,7 +65,7 @@
   function drawStands(ctx) {
     ctx.fillStyle = '#14224a';
     ctx.fillRect(0, 0, VW, STANDS_H);
-    let img = FS.assets.stands;
+    let img = (R.stage && FS.assets.backdrops[R.stage.key]) || FS.assets.stands;
     if (!img) img = fallbackStands || (fallbackStands = makeFallbackStands());
     const bob = R.excite > 0 ? Math.sin(R.t * 20) * 2.5 * R.excite : 0;
     const h = STANDS_H + 6;
@@ -101,7 +101,7 @@
       ctx.fillRect(a[0], top, b[0] - a[0] + 0.5, a[1] - top);
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.fillRect(a[0], top, 1.5, a[1] - top);
-      text(ctx, BOARD_TEXT[k], (a[0] + b[0]) / 2, top + (a[1] - top - 14) / 2, 2, BOARD_COL[k][1], { align: 'center' });
+      text(ctx, k === 1 && R.stage ? R.stage.name : BOARD_TEXT[k], (a[0] + b[0]) / 2, top + (a[1] - top - 14) / 2, 2, BOARD_COL[k][1], { align: 'center' });
     }
     // Shadow the boards throw on the grass.
     const l = P(-400, by, 0), r = P(L + 400, by, 0);
@@ -421,9 +421,11 @@
       text(ctx, FS.TEAMS[0].name + '  ' + G.score[0] + ' - ' + G.score[1] + '  ' + FS.TEAMS[1].name, VW / 2, 215, 4, YELLOW, { align: 'center', shadow: INK });
       if (full) {
         const d = G.score[0] - G.score[1];
-        const line = G.demo ? 'DEMO MATCH' : d > 0 ? 'YOU WIN!' : d < 0 ? 'YOU LOSE' : "IT'S A DRAW";
+        const champs = !G.demo && d > 0 && R.lastLevel;
+        const line = G.demo ? 'DEMO MATCH' : champs ? 'CHAMPIONS!' : d > 0 ? 'YOU WIN!' : d < 0 ? 'YOU LOSE' : "IT'S A DRAW";
         text(ctx, line, VW / 2, 290, 6, d > 0 ? '#69db7c' : '#ffffff', { align: 'center', shadow: INK });
-        if (Math.sin(R.t * 5) > -0.3) text(ctx, 'PRESS SPACE', VW / 2, 400, 3, '#ffffff', { align: 'center', shadow: INK });
+        const press = R.nextLevel ? 'PRESS SPACE FOR ' + R.nextLevel : 'PRESS SPACE';
+        if (Math.sin(R.t * 5) > -0.3) text(ctx, press, VW / 2, 400, 3, '#ffffff', { align: 'center', shadow: INK });
       } else {
         text(ctx, 'TEAMS CHANGE ENDS', VW / 2, 290, 3, '#ffffff', { align: 'center', shadow: INK });
       }
@@ -500,7 +502,8 @@
 
   // ----------------------------------------------------------------- title
 
-  R.drawTitle = function (ctx, dt, levelIdx) {
+  R.drawTitle = function (ctx, dt, S) {
+    const stage = FS.STAGES[S.stage];
     R.t += dt;
     const img = FS.assets.title;
     if (img) ctx.drawImage(img, 0, 0, VW, VH);
@@ -517,9 +520,12 @@
     text(ctx, 'FRISOCCER', VW / 2, 34 + wob, 13, YELLOW, { align: 'center', outline: INK, outlineWidth: 4 });
     text(ctx, 'THE OLD GANG IS BACK ON THE PITCH', VW / 2, 146, 2.5, '#ffffff', { align: 'center', shadow: INK });
 
-    if (Math.sin(R.t * 5) > -0.3) text(ctx, 'PRESS SPACE TO START', VW / 2, 432, 3.5, '#ffffff', { align: 'center', shadow: INK });
-    text(ctx, 'LEVEL  < ' + FS.LEVELS[levelIdx].name + ' >', VW / 2, 472, 2.5, YELLOW, { align: 'center', shadow: INK });
-    text(ctx, 'LEFT / RIGHT: LEVEL    ARROWS: RUN    SPACE: PASS, SHOOT, TACKLE    P: PAUSE    M: SOUND', VW / 2, 508, 1.5, '#dfe6ff', { align: 'center' });
+    if (Math.sin(R.t * 5) > -0.3) text(ctx, 'PRESS SPACE TO START', VW / 2, 420, 3.5, '#ffffff', { align: 'center', shadow: INK });
+    text(ctx, stage.label + ': ' + stage.name, VW / 2 - 24, 461, 2.5, YELLOW, { align: 'right', shadow: INK });
+    text(ctx, 'DIFFICULTY  < ' + FS.DIFFICULTIES[S.diff].name + ' >', VW / 2 + 24, 461, 2.5, YELLOW, { shadow: INK });
+    text(ctx, 'UP / DOWN: LEVEL', VW / 2 - 24, 485, 1.5, '#dfe6ff', { align: 'right' });
+    text(ctx, 'LEFT / RIGHT: DIFFICULTY', VW / 2 + 24, 485, 1.5, '#dfe6ff');
+    text(ctx, 'IN THE MATCH    ARROWS: RUN    SPACE: PASS, SHOOT, TACKLE    P: PAUSE    M: SOUND', VW / 2, 512, 1.5, '#dfe6ff', { align: 'center' });
     text(ctx, 'V' + FS.VERSION, VW - 12, VH - 18, 1.5, 'rgba(255,255,255,0.6)', { align: 'right' });
   };
 
@@ -534,18 +540,21 @@
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.ellipse(cx, cy + 46, 30, 7, 0, 0, 7); ctx.fill();
       drawHead(ctx, pl.head, cx, cy - hop, 84);
-      const parts = pl.name.split(' ');
-      const named = pl.tag !== pl.name;
-      if (named) {
-        text(ctx, parts[0], cx, cy + 58, 1.5, '#ffffff', { align: 'center' });
-        text(ctx, pl.tag, cx, cy + 73, 2, tagCol, { align: 'center' });
+      // Long names are drawn a little smaller so neighbours never touch.
+      const fit = function (str, px) { return FS.textWidth(str, px) > cell - 8 ? px * (cell - 8) / FS.textWidth(str, px) : px; };
+      if (pl.named && pl.last) {
+        text(ctx, pl.first, cx, cy + 58, fit(pl.first, 1.5), '#ffffff', { align: 'center' });
+        text(ctx, pl.last, cx, cy + 73, fit(pl.last, 2), tagCol, { align: 'center' });
+      } else if (pl.named) {
+        text(ctx, pl.name, cx, cy + 64, fit(pl.name, 2), tagCol, { align: 'center' });
       } else {
         text(ctx, pl.name, cx, cy + 62, 1.5, '#dfe6ff', { align: 'center' });
       }
     });
   }
 
-  R.drawLineup = function (ctx, dt, levelIdx) {
+  R.drawLineup = function (ctx, dt, S) {
+    const stage = FS.STAGES[S.stage];
     R.t += dt;
     const g = ctx.createLinearGradient(0, 0, 0, VH);
     g.addColorStop(0, '#12331c'); g.addColorStop(1, '#1f6b33');
@@ -553,7 +562,7 @@
     ctx.fillStyle = 'rgba(255,255,255,0.035)';
     for (let i = 0; i < 8; i += 2) ctx.fillRect(i * 120, 0, 120, VH);
 
-    text(ctx, "TODAY'S MATCH  -  LEVEL " + FS.LEVELS[levelIdx].name, VW / 2, 18, 2, '#b8e0c2', { align: 'center' });
+    text(ctx, stage.label + '  -  ' + stage.name + '  -  ' + FS.DIFFICULTIES[S.diff].name, VW / 2, 18, 2, '#b8e0c2', { align: 'center' });
     text(ctx, FS.TEAMS[0].name, VW / 2, 44, 4, '#ffffff', { align: 'center', shadow: INK });
     lineupRow(ctx, 0, 128, YELLOW);
     text(ctx, 'VS', VW / 2, 236, 5, YELLOW, { align: 'center', shadow: INK });

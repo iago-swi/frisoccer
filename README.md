@@ -12,9 +12,9 @@ Three assistants share a brief for a schoolyard football game inspired by the si
 
 ## Claude edition
 
-Seven against seven against the computer, seen from the side on a scrolling pitch, in two halves of two minutes. Use the arrows or WASD to run and Space for the rest: tap to pass, hold to shoot, and without the ball it is a sliding tackle. A line-up screen introduces both squads, and there are three levels. [Controls and notes](Claude/README.md) · [Changelog](Claude/CHANGELOG.md)
+Seven against seven against the computer, seen from the side on a scrolling pitch, in two halves of two minutes. Use the arrows or WASD to run and Space for the rest: tap to pass, hold to shoot, and without the ball it is a sliding tackle. Two levels, Botzet and St-Michel, each with the faces of one class photo drawn as cartoons, and three difficulty settings. [Controls and notes](Claude/README.md) · [Changelog](Claude/CHANGELOG.md)
 
-![A shot flies at the rival keeper in front of a full stand, with striped Frisoccer players and orange rivals in the penalty area](Claude/screenshot.jpg)
+![Level 1 of the Claude edition: children in red and light-blue kits around the centre circle, in front of a 1970s school playground](Claude/screenshot.jpg)
 
 ## Alpine Arcade
 
@@ -36,4 +36,4 @@ Download or clone the repository and open [index.html](index.html) in a browser.
 
 The root page is the shared GitHub Pages launcher. Each edition owns its code, assets, README, screenshot and changelog. The release workflow publishes separate tags for each edition. See [VERSIONING.md](VERSIONING.md).
 
-Alpine Arcade and Cup Final '83 list the players by first name and surname initial; the Claude edition uses their full names. All faces across the editions are fictional placeholders.
+Alpine Arcade and Cup Final '83 list the players by first name and surname initial, and their faces are fictional placeholders. The Claude edition uses full names, and its faces are cartoons drawn from two class photos; the photos themselves are not in the repository.
