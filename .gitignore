@@ -10,3 +10,8 @@ node_modules/
 .DS_Store
 desktop.ini
 Thumbs.db
+
+# Claude edition: source photos and full-size generated sheets stay local
+/Claude/assets/perso-*
+/Claude/assets/raw/
+.impeccable/
