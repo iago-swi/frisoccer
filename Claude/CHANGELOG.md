@@ -2,6 +2,29 @@
 
 Changes to the Claude edition of Frisoccer, newest first. Each version is tagged `claude-vX.Y.Z` and published with these notes on the [releases page](https://github.com/iago-swi/frisoccer/releases). The rules are in [VERSIONING.md](../VERSIONING.md).
 
+## [1.1.0] - 2026-12-29
+
+### Added
+
+- Two levels. Level 1 is Botzet, on a primary-school playground of the 1970s; Level 2 is St-Michel, in a college courtyard of the 1980s. Win Level 1 and the game goes on to Level 2, or pick a level with up and down on the title screen.
+- The real gang. Every player now has a cartoon face drawn from a class photo: 25 people from the Botzet photo and 20 from the St-Michel photo. Seven play on each side; the others have a head ready and can be put in a squad in `js/config.js`.
+- A backdrop for each level in place of the stadium, and a kit for each team.
+- Arms and legs take the skin tone of the player's own face.
+- `?level=2` in the address starts on Level 2.
+
+### Changed
+
+- "Level" now means the place and the squad. What was called level (Easy, Normal, Hard) is now Difficulty, chosen with left and right.
+- Players are named in one table, `FS.NAMES`. The 24 children of the Botzet photo and eleven of the St-Michel class have their names; two who share a surname are told apart by first name above their heads ("Pascal P.", "Chantal P."). Until a name is entered, a player is shown by his number on the photo, such as "St-Michel 5".
+
+### Removed
+
+- The sixteen invented faces of version 1.0.0 and the Frisoccer and Rivals squads that used them.
+
+### Documentation
+
+- The root README no longer says that all faces are fictional.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added
@@ -21,4 +44,5 @@ Changes to the Claude edition of Frisoccer, newest first. Each version is tagged
 - AGENTS.md records the owner's decision that player names may be written in full; the ChatGPT edition keeps first names with surname initials.
 - The source photos and the full-size generated pictures are excluded from the repository in `.gitignore`.
 
+[1.1.0]: https://github.com/iago-swi/frisoccer/releases/tag/claude-v1.1.0
 [1.0.0]: https://github.com/iago-swi/frisoccer/releases/tag/claude-v1.0.0

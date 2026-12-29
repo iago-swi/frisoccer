@@ -38,7 +38,7 @@
   // ---------------------------------------------------------------- setup
 
   G.reset = function (levelIdx, demo) {
-    G.level = FS.LEVELS[levelIdx] || FS.LEVELS[0];
+    G.level = FS.DIFFICULTIES[levelIdx] || FS.DIFFICULTIES[0];   // difficulty settings of the computer team
     G.levelIdx = levelIdx || 0;
     G.demo = !!demo;
     G.score = [0, 0];

@@ -8,8 +8,9 @@
   const ctx = canvas.getContext('2d');
   const STEP = 1 / 60;
 
-  FS.assets = { stands: null, title: null, heads: {} };
-  const S = FS.state = { screen: 'loading', level: 0, paused: false, t: 0 };
+  FS.assets = { stands: null, title: null, heads: {}, backdrops: {} };
+  // stage: which level (photo) is played; diff: how strong the computer is.
+  const S = FS.state = { screen: 'loading', stage: 0, diff: 0, paused: false, t: 0 };
 
   // ---------------------------------------------------------------- assets
 
@@ -27,9 +28,12 @@
       loadImage('assets/stands.jpg').then(function (i) { FS.assets.stands = i; }),
       loadImage('assets/title.jpg').then(function (i) { FS.assets.title = i; })
     ];
-    for (const team of FS.TEAMS) {
-      for (const pl of team.players) {
-        jobs.push(loadImage('assets/heads/' + pl.head + '.png').then(function (i) { FS.assets.heads[pl.head] = i; }));
+    for (const stage of FS.STAGES) {
+      jobs.push(loadImage('assets/backdrop-' + stage.key + '.jpg').then(function (i) { FS.assets.backdrops[stage.key] = i; }));
+      for (const team of stage.teams) {
+        for (const pl of team.players) {
+          jobs.push(loadImage('assets/heads/' + pl.head + '.png').then(function (i) { FS.assets.heads[pl.head] = i; }));
+        }
       }
     }
     return Promise.all(jobs);
@@ -58,8 +62,23 @@
   const KICK = { Space: 1, KeyX: 1, Enter: 1, NumpadEnter: 1 };
   const MOVE = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, KeyA: 1, KeyD: 1, KeyW: 1, KeyS: 1 };
 
+  function setStage(i) {
+    S.stage = (i + FS.STAGES.length) % FS.STAGES.length;
+    FS.TEAMS = FS.STAGES[S.stage].teams;
+    R.stage = FS.STAGES[S.stage];
+  }
+  setStage(0);
+
+  function toLineup() { S.screen = 'lineup'; S.t = 0; A.jingle(); }
+
+  // After a match: on to the next level if you won, otherwise the title screen.
+  function wonAndMoreToPlay() {
+    return !G.demo && G.score[0] > G.score[1] && S.stage < FS.STAGES.length - 1;
+  }
+
   function startMatch(demo) {
-    G.reset(S.level, demo);
+    FS.TEAMS = FS.STAGES[S.stage].teams;
+    G.reset(S.diff, demo);
     R.resetCamera();
     R.confetti.length = 0;
     R.hintTime = demo ? 0 : 14;
@@ -93,15 +112,21 @@
     }
 
     if (S.screen === 'title') {
-      if (e.code === 'ArrowLeft') S.level = (S.level + FS.LEVELS.length - 1) % FS.LEVELS.length;
-      else if (e.code === 'ArrowRight') S.level = (S.level + 1) % FS.LEVELS.length;
-      else if (kick) { S.screen = 'lineup'; S.t = 0; A.jingle(); }
+      const nd = FS.DIFFICULTIES.length;
+      if (e.code === 'ArrowLeft') S.diff = (S.diff + nd - 1) % nd;
+      else if (e.code === 'ArrowRight') S.diff = (S.diff + 1) % nd;
+      else if (e.code === 'ArrowUp') setStage(S.stage - 1);
+      else if (e.code === 'ArrowDown') setStage(S.stage + 1);
+      else if (kick) toLineup();
     } else if (S.screen === 'lineup') {
       if (kick && S.t > 0.4) { startMatch(false); kickPressed = false; }
     } else if (S.screen === 'match') {
       if (e.code === 'KeyP' || e.code === 'Escape') S.paused = !S.paused;
       else if (S.paused && e.code === 'KeyQ') toTitle();
-      else if (kick && G.mode === 'break' && G.breakType === 'full' && G.timer0 > 1.5) toTitle();
+      else if (kick && G.mode === 'break' && G.breakType === 'full' && G.timer0 > 1.5) {
+        if (wonAndMoreToPlay()) { setStage(S.stage + 1); toLineup(); }
+        else toTitle();
+      }
     }
   });
 
@@ -171,9 +196,9 @@
       ctx.fillStyle = '#0b1030'; ctx.fillRect(0, 0, FS.VW, FS.VH);
       FS.drawText(ctx, 'LOADING...', FS.VW / 2, FS.VH / 2 - 10, 3, '#ffffff', { align: 'center' });
     } else if (S.screen === 'title') {
-      R.drawTitle(ctx, dt, S.level);
+      R.drawTitle(ctx, dt, S);
     } else if (S.screen === 'lineup') {
-      R.drawLineup(ctx, dt, S.level);
+      R.drawLineup(ctx, dt, S);
     } else if (S.screen === 'match') {
       if (!S.paused) {
         acc = Math.min(acc + dt, 0.25);
@@ -188,6 +213,8 @@
         playEvents();
         updateCrowd(dt);
       }
+      R.nextLevel = wonAndMoreToPlay() ? FS.STAGES[S.stage + 1].label : null;
+      R.lastLevel = S.stage === FS.STAGES.length - 1;
       R.drawMatch(ctx, S.paused ? 0 : dt, G);
       if (S.paused) R.drawPause(ctx);
     }
@@ -196,7 +223,9 @@
 
   loadAssets().then(function () {
     S.screen = 'title';
-    // "?demo" starts a match the computer plays against itself.
+    // "?level=2" preselects a level; "?demo" starts a match the computer plays against itself.
+    const lv = /[?&]level=(\d+)/.exec(location.search);
+    if (lv) setStage(Math.min(FS.STAGES.length, Math.max(1, +lv[1])) - 1);
     if (/[?&]demo\b/.test(location.search)) startMatch(true);
   });
   requestAnimationFrame(frame);
