@@ -1,6 +1,6 @@
 # Frisoccer · Alpine Arcade
 
-[Play on GitHub Pages](https://iago-swi.github.io/frisoccer/ChatGPT/) · [All editions](../README.md) · [Release notes](CHANGELOG.md)
+[Play on GitHub Pages](https://iago-swi.github.io/frisoccer/chatgpt/) · [All editions](../README.md) · [Release notes](CHANGELOG.md)
 
 Open `index.html` directly in a browser. No installation, server or network connection is needed.
 

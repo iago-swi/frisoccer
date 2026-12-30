@@ -1,7 +1,7 @@
 // Frisoccer · Cup Final '83 — Two-Level Cast & Kit Configuration
 // Level 1: École du Botzet (B01–B25, modeled from perso-botzet)
 // Level 2: Collège St-Michel (S01–S20, modeled from perso-stmichel)
-// Loaded as a classic script so Gemini/index.html works directly over file:// and HTTP.
+// Loaded as a classic script so gemini/index.html works directly over file:// and HTTP.
 
 (function (NS) {
   'use strict';
