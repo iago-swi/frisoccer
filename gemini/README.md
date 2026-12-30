@@ -1,6 +1,6 @@
 # Frisoccer · Cup Final '83
 
-[Play on GitHub Pages](https://iago-swi.github.io/frisoccer/Gemini/) · [All editions](../README.md) · [Release notes](CHANGELOG.md)
+[Play on GitHub Pages](https://iago-swi.github.io/frisoccer/gemini/) · [All editions](../README.md) · [Release notes](CHANGELOG.md)
 
 A modern cartoon 7-a-side tribute to Andrew Spencer's 1983 Commodore 64 cartridge [*International Soccer*](https://en.wikipedia.org/wiki/International_Soccer) (also released as *Cup Final*), built with Gemini and Nano Banana 3 across **two Fribourg school levels**.
 

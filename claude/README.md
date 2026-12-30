@@ -8,11 +8,11 @@ a small cartoon body, in two levels: primary school and college.
 It is an original game. It takes the idea and the easy controls of that genre, not the
 graphics, screens or sounds of any particular title.
 
-**[Play it in your browser](https://iago-swi.github.io/frisoccer/Claude/)** · [What changed in each version](CHANGELOG.md)
+**[Play it in your browser](https://iago-swi.github.io/frisoccer/claude/)** · [What changed in each version](CHANGELOG.md)
 
 ![Level 1: children in red and light-blue kits around the centre circle of a pitch in front of a 1970s school playground](screenshot.jpg)
 
-![Level 2: players in striped and tan kits in front of a stone college building](screenshot-level2.jpg)
+![Level 2: players in striped and tan kits in front of a stone college building](../docs/captures/claude/screenshot-level2.jpg)
 
 ## Run it
 

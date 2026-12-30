@@ -1,32 +1,32 @@
 # Frisoccer
 
-[Choose a version](https://iago-swi.github.io/frisoccer/) · [Play the Claude edition](https://iago-swi.github.io/frisoccer/Claude/) · [Play Alpine Arcade](https://iago-swi.github.io/frisoccer/ChatGPT/) · [Play Cup Final '83](https://iago-swi.github.io/frisoccer/Gemini/) · [Releases](https://github.com/iago-swi/frisoccer/releases)
+[Choose a version](https://iago-swi.github.io/frisoccer/) · [Play the Claude edition](https://iago-swi.github.io/frisoccer/claude/) · [Play Alpine Arcade](https://iago-swi.github.io/frisoccer/chatgpt/) · [Play Cup Final '83](https://iago-swi.github.io/frisoccer/gemini/) · [Releases](https://github.com/iago-swi/frisoccer/releases)
 
 Three assistants share a brief for a schoolyard football game inspired by the simple controls of [International Soccer on the Commodore 64](https://en.wikipedia.org/wiki/International_Soccer). Each builds its own edition in a separate folder.
 
 | Assistant | Edition | Play | Source |
 | --- | --- | --- | --- |
-| Claude | Claude edition | [Play](https://iago-swi.github.io/frisoccer/Claude/) | [Claude](Claude/) |
-| ChatGPT | Alpine Arcade | [Play](https://iago-swi.github.io/frisoccer/ChatGPT/) | [ChatGPT](ChatGPT/) |
-| Gemini | Cup Final '83 | [Play](https://iago-swi.github.io/frisoccer/Gemini/) | [Gemini](Gemini/) |
+| Claude | Claude edition | [Play](https://iago-swi.github.io/frisoccer/claude/) | [Claude](claude/) |
+| ChatGPT | Alpine Arcade | [Play](https://iago-swi.github.io/frisoccer/chatgpt/) | [ChatGPT](chatgpt/) |
+| Gemini | Cup Final '83 | [Play](https://iago-swi.github.io/frisoccer/gemini/) | [Gemini](gemini/) |
 
 ## Claude edition
 
-Seven against seven against the computer, seen from the side on a scrolling pitch, in two halves of two minutes. Use the arrows or WASD to run and Space for the rest: tap to pass, hold to shoot, and without the ball it is a sliding tackle. Two levels, Botzet and St-Michel, each with the faces of one class photo drawn as cartoons, and three difficulty settings. [Controls and notes](Claude/README.md) · [Changelog](Claude/CHANGELOG.md)
+Seven against seven against the computer, seen from the side on a scrolling pitch, in two halves of two minutes. Use the arrows or WASD to run and Space for the rest: tap to pass, hold to shoot, and without the ball it is a sliding tackle. Two levels, Botzet and St-Michel, each with the faces of one class photo drawn as cartoons, and three difficulty settings. [Controls and notes](claude/README.md) · [Changelog](claude/CHANGELOG.md)
 
-![Level 1 of the Claude edition: children in red and light-blue kits around the centre circle, in front of a 1970s school playground](Claude/screenshot.jpg)
+![Level 1 of the Claude edition: children in red and light-blue kits around the centre circle, in front of a 1970s school playground](claude/screenshot.jpg)
 
 ## Alpine Arcade
 
-Pick a kickoff player and take the Blues up the pitch. Use the arrows or WASD to move, tap Space to pass and hold Space to shoot. The match lasts two one-minute halves. [Controls and notes](ChatGPT/README.md) · [Changelog](ChatGPT/CHANGELOG.md)
+Pick a kickoff player and take the Blues up the pitch. Use the arrows or WASD to move, tap Space to pass and hold Space to shoot. The match lasts two one-minute halves. [Controls and notes](chatgpt/README.md) · [Changelog](chatgpt/CHANGELOG.md)
 
-![The Blues kicking off in an Alpine stadium](ChatGPT/screenshot.jpg)
+![The Blues kicking off in an Alpine stadium](chatgpt/screenshot.jpg)
 
 ## Cup Final '83
 
-Play across two school levels — **Level 1: École du Botzet** (25 cartoon classmates & teacher) and **Level 2: Collège St-Michel** (20 colorized cartoon classmates & professors) — with the six classic C64 shirt colors (`F1`/`F3`), level & lineup controls (`F2`/`F4`), 1-Player CPU levels 1–9 or local 2-Player mode (`F5`), and 1983 B&W TV contrast (`F7`). [Controls and notes](Gemini/README.md) · [Changelog](Gemini/CHANGELOG.md)
+Play across two school levels — **Level 1: École du Botzet** (25 cartoon classmates & teacher) and **Level 2: Collège St-Michel** (20 colorized cartoon classmates & professors) — with the six classic C64 shirt colors (`F1`/`F3`), level & lineup controls (`F2`/`F4`), 1-Player CPU levels 1–9 or local 2-Player mode (`F5`), and 1983 B&W TV contrast (`F7`). [Controls and notes](gemini/README.md) · [Changelog](gemini/CHANGELOG.md)
 
-![FC Frisoccer kicking off in front of the center tunnel in Cup Final '83](Gemini/screenshot.jpg)
+![FC Frisoccer kicking off in front of the center tunnel in Cup Final '83](gemini/screenshot.jpg)
 
 ## Offline play
 
