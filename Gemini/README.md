@@ -2,27 +2,33 @@
 
 [Play on GitHub Pages](https://iago-swi.github.io/frisoccer/Gemini/) · [All editions](../README.md) · [Release notes](CHANGELOG.md)
 
-A modern cartoon 7-a-side tribute to Andrew Spencer's 1983 Commodore 64 cartridge [*International Soccer*](https://en.wikipedia.org/wiki/International_Soccer) (also released as *Cup Final*), built with Gemini and Nano Banana 3.
+A modern cartoon 7-a-side tribute to Andrew Spencer's 1983 Commodore 64 cartridge [*International Soccer*](https://en.wikipedia.org/wiki/International_Soccer) (also released as *Cup Final*), built with Gemini and Nano Banana 3 across **two Fribourg school levels**.
 
 Open `index.html` directly in any browser (`file://` or HTTP). No build step or server is required.
 
-![Cup Final '83 kickoff in front of the center tunnel and dual C64 scoreboards](screenshot.jpg)
+![Cup Final '83 kickoff in front of the schoolyard backdrop and dual C64 scoreboards](screenshot.jpg)
+
+## Two School Levels
+
+- **Level 1 — École du Botzet**: Features **25 cartoonesque portraits (`B01`–`B25`)** modeled from the primary-school class photo, a silver-birch and warm ochre schoolyard sideline backdrop, forgiving Level 1 arcade pace, and the Botzet teacher (`B25`) presenting the championship cup at full-time. Winning Level 1 advances straight to Level 2!
+- **Level 2 — Collège St-Michel**: Features **20 colorized cartoonesque portraits (`S01`–`S20`)** modeled from the college graduation photo, a carved sandstone and yew-hedge courtyard backdrop, and a 7-a-side **Classmates vs Professors** showdown.
 
 ## Classic C64 Match Setup
 
-Press `Space` (or click **Enter Setup**) from the splash screen to open the C64 kit and difficulty screen:
+Press `Space` (or click **Enter Setup**) from the splash screen to open the C64 setup screen:
 
 | Key / Button | Function |
 | --- | --- |
-| `F1` | Cycle Team 1 shirt color (*Red, Yellow, Blue, Grey, White, Orange*) |
-| `F3` | Cycle Team 2 shirt color |
-| `F5` | Toggle **2-Player Local** vs **1-Player CPU Strength `1`–`9`** (default: Level `2`) |
+| `F2` | Switch between **Level 1: École du Botzet** and **Level 2: Collège St-Michel** |
+| `F1` / `F3` | Cycle Team 1 and Team 2 shirt colors (*Red, Yellow, Blue, Grey, White, Orange*) |
+| `F4` | **Shuffle 7v7** — rotate different classmates from the level's cast onto the pitch |
+| `F5` | Toggle **2-Player Local** vs **1-Player CPU Strength `1`–`9`** |
 | `F7` | Toggle Color TV vs vintage **1983 Black-and-White TV** grayscale mode |
 | `Space` / `Enter` | Kick Off! |
 
 ## Match Controls
 
-Matches are **7-a-side** across **two 200-second halves** with **no fouls and no offside**, automatic player switching (the active player's shirt brightens and displays a turf ring), throw-ins, corner kicks, goal kicks, and the classic post-match trophy presentation ceremony at the center tunnel.
+Matches are **7-a-side** across **two 200-second halves** with **no fouls and no offside**, automatic player switching (the active player's shirt brightens and displays a turf ring), throw-ins, corner kicks, goal kicks, and the post-match trophy ceremony at the center tunnel.
 
 | Action | 1-Player (vs CPU) | 2-Player Local |
 | --- | --- | --- |
@@ -32,8 +38,6 @@ Matches are **7-a-side** across **two 200-second halves** with **no fouls and no
 | Mid-Air Headers & Head-Juggle | Automatic on high balls (steer with directional keys) | Automatic on high balls |
 | Mute / Names / Setup | `M` (sound) · `N` (name tags) · `Esc` (setup) | `M` · `N` · `Esc` |
 
-## Classmates & Local Photo Preview
+## Cast & Names (45 Characters)
 
-FC Frisoccer features four named classmates using first names and surname initials (`#10 Philippe N.`, `#9 Patrick M.`, `#8 Pascal P.`, `#4 Patrick M.`) alongside three customizable slots (`#1 Keeper #1`, `#5 Player #5`, `#6 Player #6`). All portrait sprites are fictional cartoon illustrations generated with Nano Banana 3.
-
-Click **Squad & Photos** in the top bar to edit display names or test portrait images locally in your browser (`localStorage` on your device only).
+Click **Cast & Names (45)** in the top bar to browse all 25 **Botzet** (`B01`–`B25`) and 20 **St-Michel** (`S01`–`S20`) cartoon portraits and customize any character's display name. Original personal reference photos are kept strictly out of the repository.

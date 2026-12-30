@@ -1,4 +1,4 @@
-// Frisoccer · Cup Final '83 — Entry Point, UI Wiring, & Local Squad Customizer
+// Frisoccer · Cup Final '83 — Entry Point, Two-Level UI, & 45-Character Naming Drawer
 
 (function (NS) {
   'use strict';
@@ -8,12 +8,13 @@
     GameRenderer,
     SoundEngine,
     FrisoccerGame,
-    savePlayerOverride,
+    getCastForLevel,
+    saveCharacterOverride,
     resetSquadOverrides,
   } = NS;
 
   const versionMeta = document.querySelector('meta[name="version"]');
-  const version = (versionMeta && versionMeta.content) || '1.0.0';
+  const version = (versionMeta && versionMeta.content) || '1.1.0';
 
   const canvas = document.getElementById('gameCanvas');
   const assets = new AssetStore();
@@ -22,8 +23,10 @@
 
   const ui = {
     btnHomeLogo: document.getElementById('btnHomeLogo'),
+    btnLevel: document.getElementById('btnLevel'),
     btnF1: document.getElementById('btnF1'),
     btnF3: document.getElementById('btnF3'),
+    btnShuffle: document.getElementById('btnShuffle'),
     btnF5: document.getElementById('btnF5'),
     btnF7: document.getElementById('btnF7'),
     btnStart: document.getElementById('btnStart'),
@@ -33,6 +36,7 @@
     btnMute: document.getElementById('btnMute'),
     swatchHome: document.getElementById('swatchHome'),
     swatchAway: document.getElementById('swatchAway'),
+    labelLevel: document.getElementById('labelLevel'),
     labelF1: document.getElementById('labelF1'),
     labelF3: document.getElementById('labelF3'),
     labelF5: document.getElementById('labelF5'),
@@ -44,17 +48,21 @@
     btnCloseRoster: document.getElementById('btnCloseRoster'),
     btnDoneRoster: document.getElementById('btnDoneRoster'),
     btnResetRoster: document.getElementById('btnResetRoster'),
+    tabLevel1: document.getElementById('tabLevel1'),
+    tabLevel2: document.getElementById('tabLevel2'),
     rosterList: document.getElementById('rosterList'),
   };
 
+  let drawerTabLevel = 1;
   const game = new FrisoccerGame(renderer, sound, syncUi);
 
   function syncUi() {
+    ui.labelLevel.textContent = game.levelConfig.shortTitle;
     ui.swatchHome.style.background = game.homeKit.shirt;
     ui.swatchAway.style.background = game.awayKit.shirt;
     ui.labelF1.textContent = `Team 1: ${game.homeKit.name}`;
     ui.labelF3.textContent = `Team 2: ${game.awayKit.name}`;
-    ui.labelF5.textContent = game.vsCpu ? `1P vs CPU (Lvl ${game.cpuLevel})` : '2 Players (Local)';
+    ui.labelF5.textContent = game.vsCpu ? `1P vs CPU (${game.cpuLevel})` : '2 Players';
     ui.labelF7.textContent = renderer.grayscale ? 'B&W TV' : 'Color TV';
     ui.btnMute.textContent = sound.muted ? 'Sound: OFF' : 'Sound: ON';
 
@@ -62,36 +70,53 @@
       ui.labelStart.textContent = 'Enter Setup';
     } else if (game.phase === 'KIT_SELECT') {
       ui.labelStart.textContent = 'Kick Off!';
+    } else if (
+      game.phase === 'TROPHY_CEREMONY' &&
+      game.scoreHome > game.scoreAway &&
+      game.currentLevel === 1
+    ) {
+      ui.labelStart.textContent = 'Next: Level 2!';
     } else {
       ui.labelStart.textContent = 'Restart Match';
     }
   }
 
-  ui.btnHomeLogo.addEventListener('click', () => game.goToKitSelect());
-  ui.btnF1.addEventListener('click', () => game.cycleHomeKit());
-  ui.btnF3.addEventListener('click', () => game.cycleAwayKit());
-  ui.btnF5.addEventListener('click', () => game.cycleModeAndDifficulty());
-  ui.btnF7.addEventListener('click', () => game.toggleGrayscale());
+  function bindBtn(el, fn) {
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.blur();
+      fn(e);
+    });
+  }
 
-  ui.btnStart.addEventListener('click', () => {
+  bindBtn(ui.btnHomeLogo, () => game.goToKitSelect());
+  bindBtn(ui.btnLevel, () => game.toggleLevel());
+  bindBtn(ui.btnF1, () => game.cycleHomeKit());
+  bindBtn(ui.btnF3, () => game.cycleAwayKit());
+  bindBtn(ui.btnShuffle, () => game.shuffleLineup());
+  bindBtn(ui.btnF5, () => game.cycleModeAndDifficulty());
+  bindBtn(ui.btnF7, () => game.toggleGrayscale());
+
+  bindBtn(ui.btnStart, () => {
     if (game.phase === 'SPLASH') {
       sound.ensure();
       sound.menuBlip(660);
       game.goToKitSelect();
+    } else if (
+      game.phase === 'TROPHY_CEREMONY' &&
+      game.scoreHome > game.scoreAway &&
+      game.currentLevel === 1
+    ) {
+      game.setLevel(2, true);
     } else {
       game.startMatch(false);
     }
   });
 
-  ui.btnDemo.addEventListener('click', () => {
-    game.startMatch(true);
-  });
-
-  ui.btnBezel.addEventListener('click', () => {
-    ui.monitorFrame.classList.toggle('c64-border-on');
-  });
-
-  ui.btnMute.addEventListener('click', () => {
+  bindBtn(ui.btnDemo, () => game.startMatch(true));
+  bindBtn(ui.btnBezel, () => ui.monitorFrame.classList.toggle('c64-border-on'));
+  bindBtn(ui.btnMute, () => {
     sound.toggleMute();
     syncUi();
   });
@@ -109,6 +134,8 @@
   });
 
   function openRosterDrawer() {
+    drawerTabLevel = game.currentLevel;
+    updateTabStyles();
     renderRosterCards();
     ui.rosterDrawer.classList.remove('hidden');
     ui.rosterDrawer.setAttribute('aria-hidden', 'false');
@@ -120,43 +147,56 @@
     game.reloadSquads();
   }
 
+  function updateTabStyles() {
+    ui.tabLevel1.classList.toggle('active', drawerTabLevel === 1);
+    ui.tabLevel2.classList.toggle('active', drawerTabLevel === 2);
+  }
+
+  ui.tabLevel1.addEventListener('click', (e) => {
+    e.stopPropagation();
+    drawerTabLevel = 1;
+    updateTabStyles();
+    renderRosterCards();
+  });
+
+  ui.tabLevel2.addEventListener('click', (e) => {
+    e.stopPropagation();
+    drawerTabLevel = 2;
+    updateTabStyles();
+    renderRosterCards();
+  });
+
   function renderRosterCards() {
     ui.rosterList.innerHTML = '';
-    const ordered = [...game.homeSquad].sort((a, b) => {
-      if (a.isNamedSchoolmate !== b.isNamedSchoolmate) return a.isNamedSchoolmate ? -1 : 1;
-      if (a.isCaptain !== b.isCaptain) return a.isCaptain ? -1 : 1;
-      return a.number - b.number;
-    });
-    for (const player of ordered) {
+    const cast = getCastForLevel(drawerTabLevel);
+    for (const person of cast) {
       const card = document.createElement('div');
-      card.className = `roster-card${player.isNamedSchoolmate ? ' named-schoolmate' : ''}`;
+      card.className = 'roster-card named-schoolmate';
 
-      const headInfo = assets.getHeadForPlayer(player);
-      const avatarSrc = player.customPhotoDataUrl || (headInfo.img ? headInfo.img.src : '');
+      const headInfo = assets.getHeadForPlayer(person);
+      const avatarSrc = person.customPhotoDataUrl || (headInfo.img ? headInfo.img.src : '');
 
       const img = document.createElement('img');
       img.className = 'roster-avatar';
       img.src = avatarSrc;
-      img.alt = player.name;
+      img.alt = person.code;
 
       const fields = document.createElement('div');
       fields.className = 'roster-fields';
 
       const meta = document.createElement('div');
       meta.className = 'roster-meta';
-      meta.textContent = `#${player.number} • ${player.role}${
-        player.isCaptain ? ' • CAPTAIN' : ''
-      }${player.isNamedSchoolmate ? ' • CLASSMATE' : ' • GENERIC SLOT'}`;
+      meta.textContent = `${person.code} • ${person.rowDesc}`;
 
       const input = document.createElement('input');
       input.type = 'text';
       input.className = 'roster-name-input';
-      input.value = player.name;
-      input.placeholder = 'Enter display name...';
+      input.value = person.name;
+      input.placeholder = `Enter name for ${person.code}...`;
       input.addEventListener('change', () => {
         const val = input.value.trim();
         if (val) {
-          savePlayerOverride(player.id, { name: val });
+          saveCharacterOverride(person.code, { name: val });
           game.reloadSquads();
         }
       });
@@ -164,52 +204,10 @@
       fields.appendChild(meta);
       fields.appendChild(input);
 
-      const uploadLabel = document.createElement('label');
-      uploadLabel.className = 'photo-upload-label';
-      uploadLabel.textContent = 'Upload Photo';
-
-      const fileInput = document.createElement('input');
-      fileInput.type = 'file';
-      fileInput.accept = 'image/*';
-      fileInput.addEventListener('change', async () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        const croppedDataUrl = await cropUploadedHeadPhoto(file);
-        img.src = croppedDataUrl;
-        savePlayerOverride(player.id, { customPhotoDataUrl: croppedDataUrl });
-        assets.setCustomHead(player.id, croppedDataUrl);
-        game.reloadSquads();
-      });
-
-      uploadLabel.appendChild(fileInput);
       card.appendChild(img);
       card.appendChild(fields);
-      card.appendChild(uploadLabel);
       ui.rosterList.appendChild(card);
     }
-  }
-
-  function cropUploadedHeadPhoto(file) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const size = 256;
-          const c = document.createElement('canvas');
-          c.width = size;
-          c.height = size;
-          const cctx = c.getContext('2d');
-          const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-          const sx = (img.naturalWidth - minSide) * 0.5;
-          const sy = (img.naturalHeight - minSide) * 0.35;
-          cctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          resolve(c.toDataURL('image/png'));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
   }
 
   ui.btnRoster.addEventListener('click', openRosterDrawer);

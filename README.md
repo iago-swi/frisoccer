@@ -24,7 +24,7 @@ Pick a kickoff player and take the Blues up the pitch. Use the arrows or WASD to
 
 ## Cup Final '83
 
-Choose from the six classic C64 shirt colors (`F1`/`F3`), 1-Player CPU levels 1–9 or local 2-Player mode (`F5`), and optional 1983 B&W TV contrast (`F7`). Play 7-a-side across two 200-second halves with tap-to-pass, hold-to-lob, automatic headers, and the center-tunnel trophy ceremony. [Controls and notes](Gemini/README.md) · [Changelog](Gemini/CHANGELOG.md)
+Play across two school levels — **Level 1: École du Botzet** (25 cartoon classmates & teacher) and **Level 2: Collège St-Michel** (20 colorized cartoon classmates & professors) — with the six classic C64 shirt colors (`F1`/`F3`), level & lineup controls (`F2`/`F4`), 1-Player CPU levels 1–9 or local 2-Player mode (`F5`), and 1983 B&W TV contrast (`F7`). [Controls and notes](Gemini/README.md) · [Changelog](Gemini/CHANGELOG.md)
 
 ![FC Frisoccer kicking off in front of the center tunnel in Cup Final '83](Gemini/screenshot.jpg)
 

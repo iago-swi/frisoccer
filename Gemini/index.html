@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#171d2b" />
-    <meta name="version" content="1.0.0" />
+    <meta name="version" content="1.1.0" />
     <title>Frisoccer · Cup Final '83</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +30,11 @@
         </div>
 
         <div class="fkey-bar">
+          <button class="fkey-btn level-btn" id="btnLevel" type="button" title="Switch Level (F2)">
+            <span class="key-cap">F2</span>
+            <span id="labelLevel">Level 1: Botzet</span>
+          </button>
+
           <button class="fkey-btn" id="btnF1" type="button">
             <span class="key-cap">F1</span>
             <span class="swatch" id="swatchHome"></span>
@@ -40,6 +45,11 @@
             <span class="key-cap">F3</span>
             <span class="swatch" id="swatchAway"></span>
             <span id="labelF3">Team 2: Red</span>
+          </button>
+
+          <button class="fkey-btn" id="btnShuffle" type="button" title="Rotate 7v7 Classmates (F4)">
+            <span class="key-cap">F4</span>
+            <span>Shuffle 7v7</span>
           </button>
 
           <button class="fkey-btn" id="btnF5" type="button">
@@ -63,7 +73,7 @@
             Demo
           </button>
           <button class="util-btn accent-util" id="btnRoster" type="button">
-            Squad &amp; Photos
+            Cast &amp; Names (45)
           </button>
           <button class="util-btn" id="btnBezel" type="button" title="Toggle C64 TV Border">
             C64 Border
@@ -84,48 +94,57 @@
       <!-- Super-Easy Controls Strip -->
       <footer class="controls-bar">
         <div class="ctrl-group">
-          <span class="ctrl-pill">MOVE</span>
-          <span>Arrow Keys or WASD</span>
+          <span class="ctrl-pill">LEVELS</span>
+          <span><strong>F2</strong> Lvl 1 Botzet / Lvl 2 St-Michel &bull; <strong>F4</strong> Shuffle Classmates</span>
         </div>
         <div class="ctrl-group">
-          <span class="ctrl-pill">PASS / LOW SHOT</span>
+          <span class="ctrl-pill">MOVE</span>
+          <span>Arrows or WASD</span>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-pill">PASS / SHOT</span>
           <span>Tap <strong>Space</strong></span>
         </div>
         <div class="ctrl-group">
-          <span class="ctrl-pill">HIGH LOB / CROSS</span>
-          <span>Hold <strong>Space</strong> (or press <strong>X</strong>)</span>
+          <span class="ctrl-pill">HIGH LOB</span>
+          <span>Hold <strong>Space</strong> (or <strong>X</strong>)</span>
         </div>
         <div class="ctrl-group">
           <span class="ctrl-pill">HEADERS</span>
-          <span>Automatic in mid-air (steer with Arrows!)</span>
-        </div>
-        <div class="ctrl-group">
-          <span class="ctrl-pill">RULES</span>
-          <span>7-a-side &bull; 2&times;200s &bull; No Offsides &bull; No Fouls!</span>
+          <span>Auto in mid-air!</span>
         </div>
       </footer>
     </div>
 
-    <!-- Classmates Squad & Photo Customizer Drawer -->
+    <!-- Classmates Cast & Naming Drawer (All 45 Level 1 & Level 2 Characters) -->
     <aside class="roster-drawer hidden" id="rosterDrawer" aria-hidden="true">
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
       <div class="drawer-panel">
         <div class="drawer-header">
           <div>
-            <h2>FC Frisoccer &mdash; Classmates &amp; Photos</h2>
+            <h2>Schoolfriends Cast &amp; Names (45 Characters)</h2>
             <p>
-              Edit any player&rsquo;s display name or test local portrait photos in your browser
-              (stored locally on this device only).
+              Level 1: &Eacute;cole du Botzet (B01&ndash;B25) &bull; Level 2: Coll&egrave;ge
+              St-Michel (S01&ndash;S20)
             </p>
           </div>
           <button class="close-btn" id="btnCloseRoster" type="button">&times;</button>
+        </div>
+
+        <div class="drawer-tabs">
+          <button class="tab-btn active" id="tabLevel1" type="button">
+            Level 1 &middot; Botzet (25)
+          </button>
+          <button class="tab-btn" id="tabLevel2" type="button">
+            Level 2 &middot; St-Michel (20)
+          </button>
         </div>
 
         <div class="drawer-body" id="rosterList"></div>
 
         <div class="drawer-footer">
           <button class="util-btn" id="btnResetRoster" type="button">
-            Reset Default Squad
+            Reset Custom Names
           </button>
           <button class="fkey-btn primary-btn" id="btnDoneRoster" type="button">
             Save &amp; Back to Pitch

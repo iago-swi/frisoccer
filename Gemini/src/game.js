@@ -1,11 +1,11 @@
-// Frisoccer · Cup Final '83 — Core Arcade Soccer Gameplay, 7-a-side AI, & C64 Ceremonies
+// Frisoccer · Cup Final '83 — Two-Level Arcade Gameplay, 7-a-side AI, & Ceremonies
 
 (function (NS) {
   'use strict';
 
   const GRAVITY = 640;
   const C64_CLOCK_RATE = 1.45;
-  const { C64_KITS, loadSquads, PITCH } = NS;
+  const { C64_KITS, LEVELS, buildLevelSquads, shuffleLevelSquads, PITCH } = NS;
 
   class FrisoccerGame {
     constructor(renderer, sound, onUiSync) {
@@ -13,7 +13,21 @@
       this.sound = sound;
       this.onUiSync = onUiSync || (() => {});
 
-      const squads = loadSquads();
+      this.currentLevel = 1; // 1 = École du Botzet, 2 = Collège St-Michel
+      this.homeCodesByLevel = {
+        1: [...LEVELS[1].defaultHomeCodes],
+        2: [...LEVELS[2].defaultHomeCodes],
+      };
+      this.awayCodesByLevel = {
+        1: [...LEVELS[1].defaultAwayCodes],
+        2: [...LEVELS[2].defaultAwayCodes],
+      };
+
+      const squads = buildLevelSquads(
+        this.currentLevel,
+        this.homeCodesByLevel[1],
+        this.awayCodesByLevel[1]
+      );
       this.homeSquad = squads.home;
       this.awaySquad = squads.away;
 
@@ -21,7 +35,7 @@
       this.awayKitIndex = 0; // Red
 
       this.vsCpu = true;
-      this.cpuLevel = 2;
+      this.cpuLevel = LEVELS[1].defaultCpuLevel;
 
       this.phase = 'SPLASH';
       this.isDemo = false;
@@ -73,6 +87,10 @@
       this._bindInputs();
     }
 
+    get levelConfig() {
+      return LEVELS[this.currentLevel] || LEVELS[1];
+    }
+
     get homeKit() {
       return C64_KITS[this.homeKitIndex];
     }
@@ -81,13 +99,53 @@
       return C64_KITS[this.awayKitIndex];
     }
 
+    setLevel(levelId, startImmediately = false) {
+      this.currentLevel = levelId === 2 ? 2 : 1;
+      if (this.vsCpu) {
+        this.cpuLevel = this.levelConfig.defaultCpuLevel;
+      }
+      this.reloadSquads();
+      this.sound.menuBlip(this.currentLevel === 1 ? 520 : 700);
+      this.menuIdleTimer = 0;
+      if (startImmediately) {
+        this.startMatch(false);
+      } else if (this.phase !== 'SPLASH') {
+        this.goToKitSelect();
+      } else {
+        this.onUiSync();
+      }
+    }
+
+    toggleLevel() {
+      this.setLevel(this.currentLevel === 1 ? 2 : 1, false);
+    }
+
+    shuffleLineup() {
+      const shuffled = shuffleLevelSquads(this.currentLevel);
+      this.homeCodesByLevel[this.currentLevel] = shuffled.home.map((p) => p.code);
+      this.awayCodesByLevel[this.currentLevel] = shuffled.away.map((p) => p.code);
+      this.homeSquad = shuffled.home;
+      this.awaySquad = shuffled.away;
+      this.sound.menuBlip(610);
+      this.menuIdleTimer = 0;
+      if (this.phase === 'PLAYING' || this.phase === 'WALKOUT') {
+        this.startMatch(this.isDemo);
+      } else {
+        this.onUiSync();
+      }
+    }
+
     reloadSquads() {
-      const squads = loadSquads();
+      const squads = buildLevelSquads(
+        this.currentLevel,
+        this.homeCodesByLevel[this.currentLevel],
+        this.awayCodesByLevel[this.currentLevel]
+      );
       this.homeSquad = squads.home;
       this.awaySquad = squads.away;
       for (const p of this.players) {
         const srcList = p.team === 0 ? this.homeSquad : this.awaySquad;
-        const match = srcList.find((s) => s.id === p.id);
+        const match = srcList.find((s) => s.code === p.code);
         if (match) {
           p.name = match.name;
           p.shortName = match.shortName;
@@ -162,8 +220,8 @@
       this.cameraX = 0;
       this.phase = 'WALKOUT';
       this.phaseTimer = 2.0;
-      this.bannerText = isDemo ? 'DEMO MATCH' : 'FIRST HALF — 200 SECONDS';
-      this.bannerTimer = 2.0;
+      this.bannerText = isDemo ? 'DEMO MATCH' : this.levelConfig.title;
+      this.bannerTimer = 2.2;
       this.sound.setCrowdActive(true);
       this.onUiSync();
     }
@@ -254,9 +312,19 @@
           this.cycleHomeKit();
           return;
         }
+        if (e.code === 'F2') {
+          e.preventDefault();
+          this.toggleLevel();
+          return;
+        }
         if (e.code === 'F3') {
           e.preventDefault();
           this.cycleAwayKit();
+          return;
+        }
+        if (e.code === 'F4') {
+          e.preventDefault();
+          this.shuffleLineup();
           return;
         }
         if (e.code === 'F5') {
@@ -324,7 +392,11 @@
 
         if (this.phase === 'TROPHY_CEREMONY' && (e.code === 'Space' || e.code === 'Enter')) {
           e.preventDefault();
-          this.startMatch(false);
+          if (this.scoreHome > this.scoreAway && this.currentLevel === 1) {
+            this.setLevel(2, true);
+          } else {
+            this.startMatch(false);
+          }
           return;
         }
 
@@ -1471,6 +1543,7 @@
         walking: true,
         holdingTrophy: true,
         handedOver: false,
+        headKey: this.levelConfig.presenterHeadKey || 'trophy_lady',
         captain,
       };
     }

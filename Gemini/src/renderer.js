@@ -1,4 +1,5 @@
-// Frisoccer · Cup Final '83 — C64-Inspired Modern Cartoon Renderer
+// Frisoccer · Cup Final '83 — Two-Level C64-Inspired Modern Cartoon Renderer
+// Supports Level 1 (École du Botzet, B01–B25) and Level 2 (Collège St-Michel, S01–S20).
 
 (function (NS) {
   'use strict';
@@ -17,17 +18,16 @@
   };
 
   const HEAD_FILES = {
-    philippe_n: 'assets/heads/philippe_n.png',
-    patrick_m9: 'assets/heads/patrick_m9.png',
-    pascal_p: 'assets/heads/pascal_p.png',
-    patrick_m4: 'assets/heads/patrick_m4.png',
-    generic_1: 'assets/heads/generic_1.png',
-    generic_2: 'assets/heads/generic_2.png',
-    keeper: 'assets/heads/keeper.png',
-    rival_1: 'assets/heads/rival_1.png',
-    rival_2: 'assets/heads/rival_2.png',
     trophy_lady: 'assets/heads/trophy_lady.png',
   };
+  for (let i = 1; i <= 25; i++) {
+    const k = `b${String(i).padStart(2, '0')}`;
+    HEAD_FILES[k] = `assets/heads/${k}.png`;
+  }
+  for (let i = 1; i <= 20; i++) {
+    const k = `s${String(i).padStart(2, '0')}`;
+    HEAD_FILES[k] = `assets/heads/${k}.png`;
+  }
 
   class AssetStore {
     constructor() {
@@ -40,6 +40,8 @@
       const entries = [
         ['title_bg', 'assets/title_bg.jpg'],
         ['crowd_strip', 'assets/crowd_strip.jpg'],
+        ['stand_botzet', 'assets/stand_botzet.jpg'],
+        ['stand_stmichel', 'assets/stand_stmichel.jpg'],
         ['gold_trophy', 'assets/gold_trophy.png'],
         ...Object.entries(HEAD_FILES),
       ];
@@ -84,12 +86,12 @@
           return { img: custom, isCustomPhoto: true };
         }
       }
-      return { img: this.images[player.headKey] || this.images.generic_1, isCustomPhoto: false };
+      return { img: this.images[player.headKey] || this.images.b01, isCustomPhoto: false };
     }
   }
 
   class GameRenderer {
-    constructor(canvas, assets, version = '1.0.0') {
+    constructor(canvas, assets, version = '1.1.0') {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.assets = assets;
@@ -121,7 +123,7 @@
       this.ctx.restore();
     }
 
-    // 1. SPLASH SCREEN (with visible version number per VERSIONING.md)
+    // 1. SPLASH SCREEN
     renderSplash(time) {
       this.beginFrame();
       const ctx = this.ctx;
@@ -133,19 +135,19 @@
         ctx.fillRect(0, 0, this.width, this.height);
       }
 
-      const grad = ctx.createLinearGradient(0, this.height - 156, 0, this.height);
+      const grad = ctx.createLinearGradient(0, this.height - 165, 0, this.height);
       grad.addColorStop(0, 'rgba(10, 14, 24, 0)');
-      grad.addColorStop(1, 'rgba(10, 14, 24, 0.88)');
+      grad.addColorStop(1, 'rgba(10, 14, 24, 0.90)');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, this.height - 156, this.width, 156);
+      ctx.fillRect(0, this.height - 165, this.width, 165);
 
       ctx.textAlign = 'center';
       ctx.font = '700 18px "Chakra Petch", "Trebuchet MS", sans-serif';
       ctx.fillStyle = '#D7E3FF';
       ctx.fillText(
-        "CUP FINAL '83 (GEMINI EDITION) • INSPIRED BY C64 INTERNATIONAL SOCCER (1983)",
+        'LEVEL 1: ÉCOLE DU BOTZET   •   LEVEL 2: COLLÈGE ST-MICHEL   •   INSPIRED BY C64 INTERNATIONAL SOCCER',
         this.width * 0.5,
-        this.height - 74
+        this.height - 76
       );
 
       const pulse = 0.65 + 0.35 * Math.sin(time * 5.2);
@@ -159,7 +161,6 @@
       ctx.fillText(prompt, this.width * 0.5, this.height - 32);
       ctx.globalAlpha = 1;
 
-      // Version badge on title screen (required by VERSIONING.md Rule 6)
       ctx.textAlign = 'right';
       ctx.font = '700 15px "Chakra Petch", monospace';
       ctx.fillStyle = 'rgba(230, 238, 255, 0.88)';
@@ -168,33 +169,48 @@
       this.endFrame();
     }
 
-    // 2. CLASSIC C64 KIT & DIFFICULTY SELECTION SCREEN
+    // 2. CLASSIC C64 KIT, LEVEL & DIFFICULTY SELECTION SCREEN
     renderKitSelect(state, time) {
       this.beginFrame();
       const ctx = this.ctx;
+      const lvl = state.levelConfig;
 
-      ctx.fillStyle = '#6D985B';
+      ctx.fillStyle = state.currentLevel === 1 ? '#6A9859' : '#588552';
       ctx.fillRect(0, 0, this.width, this.height);
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
-      for (let i = 0; i < 10; i += 2) {
-        ctx.fillRect(0, i * 72, this.width, 72);
+      // Preview strip of the selected school backdrop at the very top!
+      const standImg = this.assets.images[lvl.standKey] || this.assets.images.crowd_strip;
+      if (standImg) {
+        ctx.save();
+        ctx.globalAlpha = 0.32;
+        const tw = Math.round((standImg.naturalWidth / standImg.naturalHeight) * 124);
+        for (let x = 0; x < this.width + tw; x += tw) {
+          ctx.drawImage(standImg, x, 0, tw, 124);
+        }
+        ctx.restore();
       }
 
+      ctx.fillStyle = 'rgba(14, 20, 30, 0.52)';
+      ctx.fillRect(0, 0, this.width, 124);
+
       ctx.textAlign = 'center';
-      ctx.font = '900 46px "Chakra Petch", "Trebuchet MS", sans-serif';
+      ctx.font = '900 42px "Chakra Petch", "Trebuchet MS", sans-serif';
       ctx.lineWidth = 7;
       ctx.strokeStyle = '#151821';
       ctx.fillStyle = '#FFE55C';
-      ctx.strokeText("CUP FINAL '83 — MATCH SETUP", this.width * 0.5, 64);
-      ctx.fillText("CUP FINAL '83 — MATCH SETUP", this.width * 0.5, 64);
+      ctx.strokeText(lvl.title, this.width * 0.5, 54);
+      ctx.fillText(lvl.title, this.width * 0.5, 54);
 
-      ctx.font = '700 18px "Chakra Petch", sans-serif';
+      ctx.font = '700 17px "Chakra Petch", sans-serif';
+      ctx.fillStyle = '#D7F5E4';
+      ctx.fillText(lvl.subtitle, this.width * 0.5, 84);
+
+      ctx.font = '700 15.5px "Chakra Petch", sans-serif';
       ctx.fillStyle = '#F2F7EE';
       ctx.fillText(
-        'F1: TEAM 1 SHIRT   •   F3: TEAM 2 SHIRT   •   F5: 2P / CPU LEVEL 1–9   •   F7: B&W TV   •   SPACE: KICK OFF!',
+        'F2: SWITCH LEVEL (1/2)   •   F1/F3: SHIRTS   •   F4: SHUFFLE CLASSMATES   •   F5: 2P / CPU 1–9   •   F7: B&W   •   SPACE: KICK OFF!',
         this.width * 0.5,
-        100
+        112
       );
 
       const homeCaptain =
@@ -203,47 +219,47 @@
         state.awaySquad.find((p) => p.isCaptain) || state.awaySquad[5] || state.awaySquad[0];
 
       this._drawShowcasePlayer(
-        this.width * 0.34,
-        548,
+        this.width * 0.33,
+        546,
         1,
         homeCaptain,
         state.homeKit,
         time,
         `TEAM 1 (${state.homeKit.name.toUpperCase()})`,
-        'FC FRISOCCER'
+        lvl.homeTeamName
       );
 
-      this._drawSoccerBall(this.width * 0.5, 536, 30, time * 0.6, 0);
+      this._drawSoccerBall(this.width * 0.5, 534, 30, time * 0.6, 0);
 
       this._drawShowcasePlayer(
-        this.width * 0.66,
-        548,
+        this.width * 0.67,
+        546,
         -1,
         awayCaptain,
         state.awayKit,
         time + 1.1,
         `TEAM 2 (${state.awayKit.name.toUpperCase()})`,
-        state.vsCpu ? `CPU LEVEL ${state.cpuLevel}` : 'PLAYER 2 (HUMAN)'
+        state.vsCpu ? `${lvl.awayTeamName} (CPU ${state.cpuLevel})` : 'PLAYER 2 (HUMAN)'
       );
 
       if (state.vsCpu) {
-        const bx = this.width * 0.84;
-        const by = 340;
+        const bx = this.width * 0.855;
+        const by = 344;
         ctx.save();
-        ctx.fillStyle = 'rgba(20, 24, 33, 0.82)';
+        ctx.fillStyle = 'rgba(20, 24, 33, 0.84)';
         this._roundRect(bx - 74, by - 95, 148, 178, 18);
         ctx.fill();
         ctx.lineWidth = 4;
         ctx.strokeStyle = '#FFE55C';
         ctx.stroke();
 
-        ctx.font = '700 16px "Chakra Petch", sans-serif';
+        ctx.font = '700 15px "Chakra Petch", sans-serif';
         ctx.fillStyle = '#BAC8E0';
         ctx.fillText('CPU STRENGTH', bx, by - 62);
 
-        ctx.font = '900 104px "Chakra Petch", monospace';
+        ctx.font = '900 100px "Chakra Petch", monospace';
         ctx.fillStyle = '#FFE55C';
-        ctx.fillText(String(state.cpuLevel), bx, by + 34);
+        ctx.fillText(String(state.cpuLevel), bx, by + 32);
 
         const labels = [
           '',
@@ -263,28 +279,36 @@
         ctx.restore();
       }
 
-      const stripY = 648;
-      ctx.fillStyle = 'rgba(18, 24, 32, 0.78)';
-      this._roundRect(110, stripY - 34, this.width - 220, 68, 14);
+      // Lineup preview strip showing active 7v7 codes & names
+      const stripY = 652;
+      ctx.fillStyle = 'rgba(14, 19, 28, 0.82)';
+      this._roundRect(70, stripY - 36, this.width - 140, 72, 14);
       ctx.fill();
 
-      ctx.font = '700 16px "Chakra Petch", sans-serif';
+      ctx.font = '700 14.5px "Chakra Petch", sans-serif';
       ctx.fillStyle = '#FFE55C';
       ctx.textAlign = 'left';
-      ctx.fillText('FC FRISOCCER LINEUP:', 136, stripY - 6);
-
-      ctx.font = '600 15px "Chakra Petch", sans-serif';
+      ctx.fillText(`${lvl.homeTeamName} (7):`, 92, stripY - 9);
       ctx.fillStyle = '#FFFFFF';
-      const namesLine = state.homeSquad
-        .map((p) => `#${p.number} ${p.name}${p.isCaptain ? ' (C)' : ''}`)
-        .join('   •   ');
-      ctx.fillText(namesLine, 136, stripY + 19);
+      ctx.fillText(
+        state.homeSquad.map((p) => `[${p.code}] ${p.name}`).join('  •  '),
+        242,
+        stripY - 9
+      );
 
-      // Version label bottom-right
+      ctx.fillStyle = '#FF9E99';
+      ctx.fillText(`${lvl.awayTeamName} (7):`, 92, stripY + 18);
+      ctx.fillStyle = '#DCE6F7';
+      ctx.fillText(
+        state.awaySquad.map((p) => `[${p.code}] ${p.name}`).join('  •  '),
+        242,
+        stripY + 18
+      );
+
       ctx.textAlign = 'right';
       ctx.font = '700 13px "Chakra Petch", monospace';
       ctx.fillStyle = 'rgba(240, 246, 255, 0.75)';
-      ctx.fillText(`v${this.version}`, this.width - 20, this.height - 12);
+      ctx.fillText(`v${this.version}`, this.width - 16, this.height - 10);
 
       this.endFrame();
     }
@@ -377,23 +401,23 @@
       ctx.fillText(String(player.number), 0, -174 + bob);
       ctx.restore();
 
-      this._drawHeadSprite(player, 0, -296 + bob * 1.15, 146);
+      this._drawHeadSprite(player, 0, -296 + bob * 1.15, 152);
 
       ctx.restore();
 
       ctx.textAlign = 'center';
-      ctx.font = '800 22px "Chakra Petch", sans-serif';
+      ctx.font = '800 21px "Chakra Petch", sans-serif';
       ctx.strokeStyle = '#151821';
       ctx.lineWidth = 5;
       ctx.fillStyle = '#FFFFFF';
-      const fullLabel = `#${player.number} ${player.name}`;
-      ctx.strokeText(fullLabel, cx, feetY + 38);
-      ctx.fillText(fullLabel, cx, feetY + 38);
+      const fullLabel = `[${player.code}] ${player.name}`;
+      ctx.strokeText(fullLabel, cx, feetY + 36);
+      ctx.fillText(fullLabel, cx, feetY + 36);
 
-      ctx.font = '700 16px "Chakra Petch", sans-serif';
+      ctx.font = '700 15.5px "Chakra Petch", sans-serif';
       ctx.fillStyle = '#FFE55C';
-      ctx.strokeText(`${topLabel} — ${subLabel}`, cx, feetY + 62);
-      ctx.fillText(`${topLabel} — ${subLabel}`, cx, feetY + 62);
+      ctx.strokeText(`${topLabel} — ${subLabel}`, cx, feetY + 59);
+      ctx.fillText(`${topLabel} — ${subLabel}`, cx, feetY + 59);
     }
 
     _drawShowcaseLeg(hipX, hipY, kneeX, kneeY, footX, footY, skin, kit, outline) {
@@ -503,8 +527,9 @@
 
     _drawTurfAndGrandstand(state, camX, time) {
       const ctx = this.ctx;
+      const lvl = state.levelConfig;
 
-      ctx.fillStyle = '#4C8E3B';
+      ctx.fillStyle = lvl.turfBase || '#4C8E3B';
       ctx.fillRect(0, PITCH.standHeight + PITCH.hoardingHeight, this.width, this.height);
 
       const numBands = 16;
@@ -531,24 +556,24 @@
       ctx.fillStyle = '#252B38';
       ctx.fillRect(0, 0, this.width, standH);
 
-      const crowdImg = this.assets.images.crowd_strip;
+      const crowdImg = this.assets.images[lvl.standKey] || this.assets.images.crowd_strip;
       const cheerBounce =
         state.phase === 'GOAL_CELEBRATION' || state.phase === 'TROPHY_CEREMONY'
-          ? Math.abs(Math.sin(time * 12)) * 5
-          : Math.sin(time * 2.5) * 1;
+          ? Math.abs(Math.sin(time * 12)) * 4
+          : 0;
 
       if (crowdImg) {
         const tileW = Math.round((crowdImg.naturalWidth / crowdImg.naturalHeight) * (standH + 8));
         let startX = ((-camX * 0.88) % tileW) - tileW;
         while (startX < this.width + tileW) {
-          ctx.drawImage(crowdImg, startX, -4 - cheerBounce, tileW, standH + 8);
+          ctx.drawImage(crowdImg, startX, -2 - cheerBounce, tileW, standH + 6);
           startX += tileW;
         }
       }
 
       const tunnelCenter = this.width * 0.5 - camX;
       const tunnelHalfW = 86;
-      ctx.fillStyle = '#4C8E3B';
+      ctx.fillStyle = lvl.turfBase || '#4C8E3B';
       ctx.fillRect(
         tunnelCenter - tunnelHalfW,
         0,
@@ -561,12 +586,7 @@
 
       const hoardY = standH;
       const hoardH = PITCH.hoardingHeight;
-      const banners = [
-        { bg: '#F2F5FA', fg: '#2846B8', text: 'C= FRISOCCER' },
-        { bg: '#202634', fg: '#E6C34A', text: 'C= COMMODORE' },
-        { bg: '#7A3E36', fg: '#FFE3B8', text: "FRIBOURG '84" },
-        { bg: '#86B9C9', fg: '#1D2B53', text: 'COLLÈGE CUP' },
-      ];
+      const banners = lvl.hoardings;
       const bannerW = 248;
       for (let bx = -2400; bx < 2400; bx += bannerW) {
         if (bx + bannerW > -tunnelHalfW && bx < tunnelHalfW) continue;
@@ -596,7 +616,7 @@
         ctx.lineWidth = 2;
         ctx.strokeRect(drawX, hoardY, drawW, hoardH);
 
-        ctx.font = '900 18px "Chakra Petch", monospace';
+        ctx.font = '900 17.5px "Chakra Petch", monospace';
         ctx.fillStyle = b.fg;
         ctx.textAlign = 'center';
         ctx.fillText(b.text, sx + bannerW * 0.5, hoardY + 20);
@@ -613,7 +633,7 @@
 
     _drawEmbeddedC64Scoreboard(cx, topY, state) {
       const ctx = this.ctx;
-      const w = 166;
+      const w = 172;
       const h = 104;
       ctx.save();
       ctx.fillStyle = '#07090E';
@@ -637,14 +657,14 @@
       ctx.fillText(String(state.scoreAway), cx + 12, topY + 42);
 
       ctx.textAlign = 'center';
-      ctx.font = '900 36px "Chakra Petch", monospace';
+      ctx.font = '900 35px "Chakra Petch", monospace';
       ctx.fillStyle = '#E4EAF5';
       const clockVal = Math.max(0, Math.ceil(state.halfClock));
-      ctx.fillText(String(clockVal), cx + 6, topY + 88);
+      ctx.fillText(String(clockVal), cx + 14, topY + 88);
 
-      ctx.font = '800 13px "Chakra Petch", sans-serif';
-      ctx.fillStyle = '#8FA0BF';
-      ctx.fillText(`H${state.half}`, cx - 54, topY + 86);
+      ctx.font = '800 12.5px "Chakra Petch", sans-serif';
+      ctx.fillStyle = '#FFE55C';
+      ctx.fillText(`L${state.currentLevel}•H${state.half}`, cx - 54, topY + 86);
       ctx.restore();
     }
 
@@ -854,9 +874,10 @@
 
     _drawPitchPlayer(p, state, camX, time) {
       const ctx = this.ctx;
+      const lvl = state.levelConfig;
       const proj = this.project(p.wx, p.wz, p.wh, camX);
       const groundProj = this.project(p.wx, p.wz, 0, camX);
-      const s = proj.scale;
+      const s = proj.scale * (lvl.bodyScale || 1);
 
       const kit = p.team === 0 ? state.homeKit : state.awayKit;
       const isActive =
@@ -996,9 +1017,9 @@
 
       const headTilt = p.headerTimer > 0 ? 0.28 : speedNorm * 0.08;
       ctx.save();
-      ctx.translate(0, -73 - bounce * 1.15);
+      ctx.translate(0, -74 - bounce * 1.15);
       ctx.rotate(headTilt);
-      this._drawHeadSprite(p, 0, 0, 56);
+      this._drawHeadSprite(p, 0, 0, lvl.headSize || 58);
       ctx.restore();
 
       if (p.liftingTrophy && this.assets.images.gold_trophy) {
@@ -1010,18 +1031,17 @@
 
       ctx.restore();
 
-      const showTag =
-        isActive || (this.showAllNames && p.isNamedSchoolmate && state.phase === 'PLAYING');
+      const showTag = isActive || (this.showAllNames && state.phase === 'PLAYING');
       if (showTag) {
         ctx.save();
-        const label = p.shortName || `#${p.number} ${p.name}`;
-        ctx.font = `${isActive ? '800 13px' : '700 11.5px'} "Chakra Petch", sans-serif`;
+        const label = p.shortName || p.name;
+        ctx.font = `${isActive ? '800 12.5px' : '700 11px'} "Chakra Petch", sans-serif`;
         const tw = ctx.measureText(label).width;
         const px = groundProj.x;
-        const py = groundProj.groundY + 18 * s;
+        const py = groundProj.groundY + 18 * proj.scale;
 
-        ctx.fillStyle = isActive ? 'rgba(12, 16, 24, 0.86)' : 'rgba(12, 16, 24, 0.58)';
-        this._roundRect(px - tw * 0.5 - 7, py - 11, tw + 14, 17, 6);
+        ctx.fillStyle = isActive ? 'rgba(12, 16, 24, 0.88)' : 'rgba(12, 16, 24, 0.56)';
+        this._roundRect(px - tw * 0.5 - 6, py - 11, tw + 12, 16, 6);
         ctx.fill();
 
         if (isActive) {
@@ -1031,8 +1051,8 @@
         }
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = isActive ? '#FFE55C' : '#F0F4FA';
-        ctx.fillText(label, px, py + 2);
+        ctx.fillStyle = isActive ? '#FFE55C' : p.team === 0 ? '#F0F4FA' : '#FFD6D4';
+        ctx.fillText(label, px, py + 1.5);
         ctx.restore();
       }
     }
@@ -1086,23 +1106,27 @@
       ctx.fill();
 
       const outline = '#161820';
-      ctx.fillStyle = '#9BE8FF';
+      const isBotzetTeacher = lady.headKey === 'b25';
+      // In Level 1, Teacher B25 wears her iconic green sweater & grey trousers from perso-botzet!
+      // In Level 2, the classic C64 sky-blue gown presenter hands over the trophy!
+      ctx.fillStyle = isBotzetTeacher ? '#5F6673' : '#9BE8FF';
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.moveTo(-12, -32 - bob);
       ctx.lineTo(12, -32 - bob);
-      ctx.lineTo(22, 0);
-      ctx.lineTo(-22, 0);
+      ctx.lineTo(isBotzetTeacher ? 14 : 22, 0);
+      ctx.lineTo(isBotzetTeacher ? -14 : -22, 0);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
+      ctx.fillStyle = isBotzetTeacher ? '#2E7D32' : '#9BE8FF';
       this._roundRect(-13, -52 - bob, 26, 22, 5);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#151821';
+      ctx.fillStyle = isBotzetTeacher ? '#F0C43E' : '#151821';
       ctx.fillRect(-13, -34 - bob, 26, 5);
 
       ctx.strokeStyle = outline;
@@ -1113,11 +1137,12 @@
       ctx.moveTo(-11, -46 - bob);
       ctx.lineTo(-19, -32 - bob);
       ctx.stroke();
-      ctx.strokeStyle = '#F5C4A4';
+      ctx.strokeStyle = isBotzetTeacher ? '#2E7D32' : '#F5C4A4';
       ctx.lineWidth = 5;
       ctx.stroke();
 
-      const headImg = this.assets.images.trophy_lady;
+      const headImg =
+        this.assets.images[lady.headKey || 'trophy_lady'] || this.assets.images.trophy_lady;
       if (headImg) {
         ctx.drawImage(headImg, -27, -100 - bob, 54, 54);
       }
@@ -1247,6 +1272,7 @@
 
     _drawMatchOverlays(state, time) {
       const ctx = this.ctx;
+      const lvl = state.levelConfig;
 
       const activePlayer = state.players.find((p) => p.id === state.activeHomeId);
       if (activePlayer && state.phase === 'PLAYING') {
@@ -1257,7 +1283,7 @@
         const p2 = state.players.find((p) => p.id === state.activeAwayHumanId);
         if (p2) {
           this._drawPlayerCard(
-            this.width - 252,
+            this.width - 262,
             this.height - 82,
             p2,
             state.awayKit,
@@ -1282,7 +1308,7 @@
       if (state.bannerText && state.bannerTimer > 0) {
         ctx.save();
         ctx.textAlign = 'center';
-        ctx.font = '900 36px "Chakra Petch", sans-serif';
+        ctx.font = '900 34px "Chakra Petch", sans-serif';
         ctx.strokeStyle = '#141720';
         ctx.lineWidth = 7;
         ctx.fillStyle = '#FFFFFF';
@@ -1297,32 +1323,32 @@
         const cy = 265;
         ctx.save();
         ctx.fillStyle = 'rgba(14, 18, 28, 0.90)';
-        this._roundRect(cx - 270, cy - 68, 540, 136, 20);
+        this._roundRect(cx - 280, cy - 68, 560, 136, 20);
         ctx.fill();
         ctx.lineWidth = 4;
         ctx.strokeStyle = kit.scoreText;
         ctx.stroke();
 
-        this._drawHeadSprite(state.lastScorer, cx - 188, cy, 112);
+        this._drawHeadSprite(state.lastScorer, cx - 196, cy, 112);
 
         ctx.textAlign = 'left';
         ctx.font = '900 48px "Chakra Petch", sans-serif';
         ctx.fillStyle = '#FFE55C';
-        ctx.fillText('GOOOAL!!', cx - 112, cy - 8);
+        ctx.fillText('GOOOAL!!', cx - 118, cy - 8);
 
-        ctx.font = '800 26px "Chakra Petch", sans-serif';
+        ctx.font = '800 25px "Chakra Petch", sans-serif';
         ctx.fillStyle = '#FFFFFF';
         ctx.fillText(
           `#${state.lastScorer.number} ${state.lastScorer.name}`,
-          cx - 112,
-          cy + 30
+          cx - 118,
+          cy + 28
         );
 
         ctx.font = '700 16px "Chakra Petch", sans-serif';
         ctx.fillStyle = kit.scoreText;
         ctx.fillText(
-          state.lastGoalTeam === 0 ? 'FC FRISOCCER' : 'RIVAL COLLÈGE',
-          cx - 112,
+          state.lastGoalTeam === 0 ? lvl.homeTeamName : lvl.awayTeamName,
+          cx - 118,
           cy + 54
         );
         ctx.restore();
@@ -1339,32 +1365,34 @@
       if (state.phase === 'TROPHY_CEREMONY') {
         this._updateAndDrawConfetti(time);
         const isDraw = state.scoreHome === state.scoreAway;
+        const homeWon = state.scoreHome > state.scoreAway;
         const title = isDraw
           ? `FULL TIME — DRAW (${state.scoreHome}-${state.scoreAway})`
-          : state.scoreHome > state.scoreAway
-          ? `FC FRISOCCER WINS THE CUP! (${state.scoreHome}-${state.scoreAway})`
-          : `TEAM 2 WINS THE CUP! (${state.scoreHome}-${state.scoreAway})`;
+          : homeWon
+          ? `${lvl.homeTeamName} WINS LEVEL ${state.currentLevel}! (${state.scoreHome}-${state.scoreAway})`
+          : `${lvl.awayTeamName} WINS! (${state.scoreHome}-${state.scoreAway})`;
+
+        const nextPrompt =
+          homeWon && state.currentLevel === 1
+            ? 'PRESS FIRE (SPACE / ENTER) TO ADVANCE TO LEVEL 2: COLLÈGE ST-MICHEL!'
+            : 'PRESS FIRE (SPACE / ENTER) FOR REMATCH   •   F2 TO SWITCH LEVEL';
 
         ctx.save();
-        ctx.fillStyle = 'rgba(12, 16, 26, 0.86)';
-        this._roundRect(this.width * 0.5 - 350, this.height - 102, 700, 82, 16);
+        ctx.fillStyle = 'rgba(12, 16, 26, 0.88)';
+        this._roundRect(this.width * 0.5 - 375, this.height - 104, 750, 84, 16);
         ctx.fill();
         ctx.strokeStyle = '#FFE55C';
         ctx.lineWidth = 3;
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        ctx.font = '900 27px "Chakra Petch", sans-serif';
+        ctx.font = '900 26px "Chakra Petch", sans-serif';
         ctx.fillStyle = '#FFE55C';
-        ctx.fillText(title, this.width * 0.5, this.height - 64);
+        ctx.fillText(title, this.width * 0.5, this.height - 65);
 
         ctx.font = '700 17px "Chakra Petch", sans-serif';
-        ctx.fillStyle = '#E4ECF8';
-        ctx.fillText(
-          'PRESS FIRE (SPACE / ENTER) FOR REMATCH   •   ESC FOR KIT SETUP',
-          this.width * 0.5,
-          this.height - 34
-        );
+        ctx.fillStyle = '#8FF0A4';
+        ctx.fillText(nextPrompt, this.width * 0.5, this.height - 34);
         ctx.restore();
       }
     }
@@ -1372,8 +1400,8 @@
     _drawPlayerCard(x, y, player, kit, tag) {
       const ctx = this.ctx;
       ctx.save();
-      ctx.fillStyle = 'rgba(12, 16, 26, 0.82)';
-      this._roundRect(x, y, 234, 66, 14);
+      ctx.fillStyle = 'rgba(12, 16, 26, 0.84)';
+      this._roundRect(x, y, 246, 66, 14);
       ctx.fill();
       ctx.strokeStyle = kit.scoreText;
       ctx.lineWidth = 2.5;
@@ -1384,9 +1412,9 @@
       ctx.textAlign = 'left';
       ctx.font = '700 11px "Chakra Petch", sans-serif';
       ctx.fillStyle = kit.scoreText;
-      ctx.fillText(`${tag} • #${player.number} ${player.role}`, x + 70, y + 23);
+      ctx.fillText(`${tag} • [${player.code}] #${player.number} ${player.role}`, x + 70, y + 23);
 
-      ctx.font = '800 17px "Chakra Petch", sans-serif';
+      ctx.font = '800 16.5px "Chakra Petch", sans-serif';
       ctx.fillStyle = '#FFFFFF';
       ctx.fillText(player.name, x + 70, y + 46);
       ctx.restore();
